@@ -742,6 +742,7 @@ const statusIconMap = {
             return {
                 id:              msg.id,
                 body:            msg.body,
+                bodyWithLinks:   this.convertLinks(msg.body),
                 type:            msg.type,
                 status:          msg.status,
                 timestamp:       msg.timestamp,
@@ -763,6 +764,18 @@ const statusIconMap = {
             };
         });
     }
+
+convertLinks(text) {
+
+    if (!text) {
+        return '';
+    }
+
+    return text.replace(
+        /(https?:\/\/[^\s]+)/g,
+        '<a href="$1" target="_blank">$1</a>'
+    );
+}
 
     // ── Toast ─────────────────────────────────────────────────────────────────
     showToast(title, message, variant) {

@@ -171,9 +171,12 @@
                                 </template>
 
                                 <!-- Message body text -->
-                                <template if:true={msg.body}>
-                                    <p class="wa-bubble-text">{msg.body}</p>
-                                </template>
+<template if:true={msg.body}>
+    <lightning-formatted-rich-text
+        class="wa-bubble-text"
+        value={msg.bodyWithLinks}>
+    </lightning-formatted-rich-text>
+</template>
 
 <!-- Footer: time + status -->
 <div class="wa-bubble-footer">
@@ -299,6 +302,7 @@
                                 onchange={handleMessageChange}
                                 disabled={windowClosed}
                                 rows="3"
+                                maxlength="4096"
                             ></textarea>
                             <button
                                 class="wa-send-btn"

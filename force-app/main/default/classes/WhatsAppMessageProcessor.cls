@@ -9,9 +9,20 @@ public class WhatsAppMessageProcessor implements Queueable {
     public class Change {
         public ChangeValue value;
     }
+    
+    public class ContactProfile {
+    public String name;
+}
+
+public class ContactInfo {
+    public String wa_id;
+    public ContactProfile profile;
+}
+    
     public class ChangeValue {
         public List<Message> messages;
         public List<MessageStatus> statuses;
+        public List<ContactInfo> contacts;
     }
     public class Message {
         public String         id;
@@ -25,6 +36,7 @@ public class WhatsAppMessageProcessor implements Queueable {
         public MediaObject    audio;
         public MediaObject    sticker;
         public LocationObject location;
+        public ReactionObject reaction;
     }
     public class TextBody {
         public String body;
@@ -45,6 +57,11 @@ public class MessageStatus {
     public String id;
     public String status;
     public List<StatusError> errors;
+}
+    
+public class ReactionObject {
+    public String message_id;
+    public String emoji;
 }
 
 public class StatusError {
@@ -79,7 +96,17 @@ public class StatusError {
                 if (change.value == null) continue;
                 if (change.value.messages != null) {
                     for (Message msg : change.value.messages) {
-                        WhatsApp_Message__c rec = buildInboundRecord(msg);
+                        String profileName = null;
+
+if (change.value.contacts != null &&
+    !change.value.contacts.isEmpty() &&
+    change.value.contacts[0].profile != null
+) {
+    profileName = change.value.contacts[0].profile.name;
+}
+
+WhatsApp_Message__c rec = buildInboundRecord(msg, profileName);
+                        
                         if (rec != null) toInsert.add(rec);
                     }
                 }
@@ -109,7 +136,10 @@ public class StatusError {
         if (!toUpdate.isEmpty()) update toUpdate;
     }
 
-    private WhatsApp_Message__c buildInboundRecord(Message msg) {
+private WhatsApp_Message__c buildInboundRecord(
+    Message msg,
+    String profileName
+) {
         List<WhatsApp_Message__c> existing = [
             SELECT Id FROM WhatsApp_Message__c
             WHERE WhatsApp_Message_Id__c = :msg.id LIMIT 1
@@ -119,6 +149,28 @@ public class StatusError {
         String msgBody = '';
         String mediaId = '';
 
+        if (msg.type == 'reaction' && msg.reaction != null) {
+
+    List<WhatsApp_Message__c> original = [
+        SELECT Id
+        FROM WhatsApp_Message__c
+        WHERE WhatsApp_Message_Id__c =
+            :msg.reaction.message_id
+        LIMIT 1
+    ];
+
+    if (!original.isEmpty()) {
+
+        update new WhatsApp_Message__c(
+            Id = original[0].Id,
+            Reaction__c =
+                msg.reaction.emoji
+        );
+    }
+
+    return null;
+}
+        
         if (msg.type == 'text' && msg.text != null) {
             msgBody = msg.text.body;
 } else if (msg.type == 'image' && msg.image != null) {
@@ -154,9 +206,30 @@ public class StatusError {
         }
 
         String phone=normalizePhone(msg.from_x);
+        
 Id leadId    = findLead(phone);
 Id contactId = findContact(phone);
-Id oppId     = (contactId != null) ? findOpportunity(contactId): null;
+Id oppId     = (contactId != null) ? findOpportunity(contactId) : null;
+
+if (leadId == null && contactId == null) {
+
+String customerName =
+    String.isNotBlank(profileName)
+    ? profileName
+    : 'Fresh Lead - ' + phone;
+
+    Lead l = new Lead(
+        LastName = customerName,
+        Company  = 'WhatsApp Prospect',
+        Phone    = phone,
+        Status   = 'New',
+        LeadSource = 'WhatsApp'
+    );
+
+    insert l;
+
+    leadId = l.Id;
+}
 
 
 
