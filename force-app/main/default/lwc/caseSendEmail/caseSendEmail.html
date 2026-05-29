@@ -1,0 +1,151 @@
+<template>
+    <lightning-card title="Send Email">
+        <div class="slds-p-around_medium">
+
+            <!-- FROM -->
+            <lightning-combobox
+                label="From"
+                options={fromOptions}
+                value={selectedFromAddressId}
+                onchange={handleFromChange}>
+            </lightning-combobox>
+
+            <!-- TO -->
+            <lightning-input
+                label="To"
+                value={toAddress}
+                disabled>
+            </lightning-input>
+
+            <!-- CC -->
+            <lightning-input
+                label="CC"
+                name="ccAddress"
+                value={ccAddress}
+                placeholder="Separate multiple with semicolons"
+                onchange={handleChange}>
+            </lightning-input>
+
+            <!-- BCC -->
+            <lightning-input
+                label="BCC"
+                name="bccAddress"
+                value={bccAddress}
+                placeholder="Separate multiple with semicolons"
+                onchange={handleChange}>
+            </lightning-input>
+
+            <!-- TEMPLATE -->
+            <lightning-combobox
+                label="Email Template"
+                placeholder="-- Select Template --"
+                options={templates}
+                value={selectedTemplateId}
+                onchange={handleTemplateChange}>
+            </lightning-combobox>
+
+            <!-- SUBJECT -->
+            <lightning-input
+                label="Subject"
+                name="subject"
+                value={subject}
+                onchange={handleChange}>
+            </lightning-input>
+
+            <!-- BODY -->
+            <lightning-input-rich-text
+                label="Body"
+                name="body"
+                value={body}
+                onchange={handleChange}>
+            </lightning-input-rich-text>
+
+            <!-- FILE UPLOAD -->
+            <div class="slds-m-top_medium">
+                <lightning-file-upload
+                    label="Attachments"
+                    record-id={recordId}
+                    onuploadfinished={handleUploadFinished}>
+                </lightning-file-upload>
+            </div>
+
+            <!-- SMALL FILES (will be attached directly) -->
+            <template if:true={hasSmallFiles}>
+                <div class="slds-m-top_small slds-box slds-box_x-small slds-theme_shade">
+                    <p class="slds-text-title_bold slds-m-bottom_xx-small">
+                        📎 Attached directly (≤ 1 MB):
+                    </p>
+                    <template for:each={smallFiles} for:item="file">
+                        <div key={file.documentId}
+                             class="slds-grid slds-grid_align-spread slds-m-top_xx-small">
+                            <div>
+                                <lightning-icon
+                                    icon-name="doctype:attachment"
+                                    size="x-small">
+                                </lightning-icon>
+                                &nbsp;
+                                <a href={file.url} target="_blank">{file.name}</a>
+                            </div>
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                size="x-small"
+                                variant="bare"
+                                data-id={file.documentId}
+                                onclick={removeFile}
+                                alternative-text="Remove">
+                            </lightning-button-icon>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- LARGE FILES (will be sent as download links) -->
+            <template if:true={hasLargeFiles}>
+                <div class="slds-m-top_small slds-box slds-box_x-small"
+                     style="border-left: 3px solid #ff9a3c; background:#fff8f0;">
+                    <p class="slds-text-title_bold slds-m-bottom_xx-small">
+                        🔗 Sent as download links in email (&gt; 1 MB):
+                    </p>
+                    <p class="slds-text-body_small slds-m-bottom_x-small"
+                       style="color:#706e6b;">
+                        These files are too large to attach. A direct download link
+                        will be included in the email body.
+                    </p>
+                    <template for:each={largeFiles} for:item="file">
+                        <div key={file.documentId}
+                             class="slds-grid slds-grid_align-spread slds-m-top_xx-small">
+                            <div>
+                                <lightning-icon
+                                    icon-name="doctype:unknown"
+                                    size="x-small">
+                                </lightning-icon>
+                                &nbsp;
+                                <span>{file.name}</span>
+                                &nbsp;
+                                <lightning-badge label="Link in email"></lightning-badge>
+                            </div>
+                            <lightning-button-icon
+                                icon-name="utility:close"
+                                size="x-small"
+                                variant="bare"
+                                data-id={file.documentId}
+                                onclick={removeFile}
+                                alternative-text="Remove">
+                            </lightning-button-icon>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- SEND BUTTON -->
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Send Email"
+                    onclick={handleSend}>
+                </lightning-button>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

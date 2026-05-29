@@ -1,0 +1,237 @@
+<template>
+<lightning-card>
+    
+    <!-- <lightning-button
+        label="Send Email"
+        icon-name="utility:email"
+        variant="brand"
+        onclick={handleOpen}>
+    </lightning-button> -->
+
+    <template if:true={isOpen}>
+       
+
+        <!-- <div class="slds-backdrop slds-backdrop_open"></div> -->
+
+        <!-- <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container"> -->
+
+                <!-- Header -->
+                <!-- <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={handleClose}>
+                        <lightning-icon icon-name="utility:close" size="small" alternative-text="Close"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title">Send Task Email</h2>
+                </header> -->
+
+                <!-- Body -->
+                <div class="slds-modal__content slds-p-around_medium">
+
+                    <!-- Recipient Type -->
+                    <p class="slds-text-title_caps slds-m-bottom_x-small">Select Recipient Type</p>
+                    <div class="slds-button-group slds-m-bottom_medium">
+                        <button class={wmgTeamClass} onclick={handleSelectWMGTeam}>WMG Team</button>
+                        <button class={wmgClientClass} onclick={handleSelectWMGClient}>WMG Client</button>
+                    </div>
+
+                    <!-- Spinner -->
+                    <template if:true={isLoading}>
+                        <div class="slds-align_absolute-center slds-m-vertical_medium">
+                            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <!-- WMG Team: single recipient -->
+                    <template if:true={isWMGTeam}>
+                        <template if:true={recipientLoaded}>
+                            <div class="slds-box slds-box_x-small slds-theme_shade slds-m-bottom_medium">
+                                <p class="slds-text-heading_small">{recipientName}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">{recipientEmail}</p>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- WMG Client: multi checkbox list -->
+                    <template if:true={isWMGClient}>
+                        <template if:true={clientsLoaded}>
+                            <div class="slds-box slds-box_x-small slds-m-bottom_medium">
+                                <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Select All"
+                                        checked={allClientsSelected}
+                                        onchange={handleSelectAll}>
+                                    </lightning-input>
+                                    <span class="slds-badge">{selectedClientCountLabel}</span>
+                                </div>
+                                <hr/>
+                                <template for:each={clientList} for:item="client">
+                                    <div key={client.id} class="slds-m-top_x-small">
+                                        <lightning-input
+                                            type="checkbox"
+                                            label={client.name}
+                                            data-id={client.id}
+                                            checked={client.checked}
+                                            disabled={client.noEmail}
+                                            onchange={handleClientCheck}>
+                                        </lightning-input>
+                                        <p class="slds-text-body_small slds-text-color_weak slds-m-left_large">{client.email}</p>
+                                        <template if:true={client.noEmail}>
+                                            <span class="slds-badge slds-m-left_large">No Email</span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- No email error -->
+                    <template if:true={showNoEmailError}>
+                        <p class="slds-text-color_error slds-m-bottom_medium">No email address found.</p>
+                    </template>
+
+                    <!-- Email compose fields -->
+                    <template if:true={showEmailFields}>
+
+                        <!-- From -->
+                        <div class="slds-m-bottom_small">
+                            <lightning-combobox
+                                label="From"
+                                placeholder="Select From Address"
+                                options={orgWideAddressOptions}
+                                value={selectedFromAddress}
+                                onchange={handleFromAddressChange}
+                                required>
+                            </lightning-combobox>
+                        </div>
+
+                        <!-- CC -->
+                        <div class="slds-m-bottom_small">
+                            <lightning-input
+                                type="text"
+                                label="CC"
+                                value={ccInput}
+                                placeholder="email1@example.com, email2@example.com"
+                                onchange={handleCcChange}>
+                            </lightning-input>
+                        </div>
+
+                        <!-- BCC -->
+                        <div class="slds-m-bottom_small">
+                            <lightning-input
+                                type="text"
+                                label="BCC"
+                                value={bccInput}
+                                placeholder="email1@example.com, email2@example.com"
+                                onchange={handleBccChange}>
+                            </lightning-input>
+                        </div>
+
+                        <!-- Email Template -->
+                        <div class="slds-m-bottom_small">
+                            <lightning-combobox
+                                label="Select Template"
+                                placeholder="-- Select Template --"
+                                options={templateOptions}
+                                value={selectedTemplate}
+                                onchange={handleTemplateChange}>
+                            </lightning-combobox>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="slds-m-bottom_small">
+                            <lightning-input
+                                type="text"
+                                label="Subject"
+                                value={emailSubject}
+                                onchange={handleSubjectChange}
+                                required>
+                            </lightning-input>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="slds-m-bottom_medium">
+                            <lightning-textarea
+                                label="Message"
+                                value={emailBody}
+                                onchange={handleBodyChange}
+                                max-length="32000">
+                            </lightning-textarea>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="slds-m-top_medium">
+                            <lightning-file-upload
+                                label="Attachments"
+                                record-id={recordId}
+                                onuploadfinished={handleUploadFinished}>
+                            </lightning-file-upload>
+                        </div>
+
+                        <!-- Small files (≤ 2MB) — attached directly -->
+                        <template if:true={hasSmallFiles}>
+                            <div class="slds-m-top_small slds-box slds-box_x-small slds-theme_shade">
+                                <p class="slds-text-title_bold slds-m-bottom_xx-small">📎 Will be attached directly (≤ 2 MB):</p>
+                                <template for:each={smallFiles} for:item="file">
+                                    <div key={file.documentId} class="slds-grid slds-grid_align-spread slds-m-top_xx-small">
+                                        <div>
+                                            <lightning-icon icon-name="doctype:attachment" size="x-small"></lightning-icon>
+                                            &nbsp;<span>{file.name}</span>
+                                        </div>
+                                        <lightning-button-icon
+                                            icon-name="utility:close"
+                                            size="x-small"
+                                            variant="bare"
+                                            data-id={file.documentId}
+                                            onclick={removeFile}
+                                            alternative-text="Remove">
+                                        </lightning-button-icon>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Large files (> 2MB) — sent as download links -->
+                        <template if:true={hasLargeFiles}>
+                            <div class="slds-m-top_small slds-box slds-box_x-small" style="border-left:3px solid #ff9a3c;background:#fff8f0;">
+                                <p class="slds-text-title_bold slds-m-bottom_xx-small">🔗 Will be sent as download links (&gt; 2 MB):</p>
+                                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">These files are too large to attach. A download link will be included in the email body.</p>
+                                <template for:each={largeFiles} for:item="file">
+                                    <div key={file.documentId} class="slds-grid slds-grid_align-spread slds-m-top_xx-small">
+                                        <div>
+                                            <lightning-icon icon-name="doctype:unknown" size="x-small"></lightning-icon>
+                                            &nbsp;<span>{file.name}</span>&nbsp;
+                                            <lightning-badge label="Link in email"></lightning-badge>
+                                        </div>
+                                        <lightning-button-icon
+                                            icon-name="utility:close"
+                                            size="x-small"
+                                            variant="bare"
+                                            data-id={file.documentId}
+                                            onclick={removeFile}
+                                            alternative-text="Remove">
+                                        </lightning-button-icon>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                    </template>
+
+                </div>
+
+                <!-- Footer -->
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={handleClose}>Cancel</button>
+                    <button class="slds-button slds-button_brand" onclick={handleSendEmail} disabled={isSendDisabled}>
+                        Send Email
+                    </button>
+                </footer>
+
+            <!-- </div> -->
+        <!-- </section> -->
+
+    </template>
+  
+</lightning-card>
+</template>

@@ -1,0 +1,26 @@
+<template>
+  <lightning-card>
+    <div class="slds-p-around_small">
+      <template if:true={hasRecords}>
+        <p>Opportunities</p>
+        <lightning-datatable
+          key-field="Id"
+          data={records}
+          columns={columns}
+          hide-checkbox-column>
+        </lightning-datatable>
+      </template>
+
+      <template if:false={hasRecords}>
+        <div class="slds-text-align_center slds-p-vertical_medium">
+          <lightning-icon icon-name="utility:search" size="large"></lightning-icon>
+          <p class="slds-m-top_small slds-text-body_regular">No records found</p>
+        </div>
+      </template>
+
+      <template if:true={error}>
+        <div class="slds-text-color_error slds-m-top_small">{error}</div>
+      </template>
+    </div>
+  </lightning-card>
+</template>

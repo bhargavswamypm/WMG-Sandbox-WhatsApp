@@ -1,0 +1,36 @@
+<template>
+    <lightning-card title="Relationships" icon-name="standard:account">
+        <template if:true={loading}>
+            <div class="slds-p-around_medium slds-text-body_regular">Loading hierarchy…</div>
+        </template>
+
+        <template if:true={error}>
+            <div class="slds-p-around_medium slds-text-color_error">
+                {error}
+            </div>
+        </template>
+
+        <template if:true={root}>
+            <div class="slds-p-around_medium">
+                <template if:true={multipleRoots}>
+                    <template for:each={treeItems} for:item="tree">
+                        <div key={tree.name} class="slds-m-bottom_medium">
+                            <!-- use tree.header (pre-computed in JS) -->
+                            <div class="slds-m-bottom_x-small slds-text-body_small slds-text-color_weak">
+                                {tree.header}
+                            </div>
+                            <lightning-tree
+                                items={tree.items}
+                                onselect={handleSelect}
+                                header={tree.label}>
+                            </lightning-tree>
+                        </div>
+                    </template>
+                </template>
+                <template if:false={multipleRoots}>
+                    <lightning-tree items={treeItems} onselect={handleSelect} header="Hierarchy"></lightning-tree>
+                </template>
+            </div>
+        </template>
+    </lightning-card>
+</template>

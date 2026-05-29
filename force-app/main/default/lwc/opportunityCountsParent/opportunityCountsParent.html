@@ -1,0 +1,25 @@
+<template>
+    <lightning-tabset variant="scoped">
+
+        <lightning-tab label={wealthTabLabel}>
+            <c-opportunity-records record-id={recordId}></c-opportunity-records>
+        </lightning-tab>
+
+        <lightning-tab label={brokingTabLabel}>
+            <c-broking-opportunity-records record-id={recordId}></c-broking-opportunity-records>
+        </lightning-tab>
+
+        <lightning-tab label={insuranceTabLabel}>
+            <c-insurance-opportunity-records record-id={recordId}></c-insurance-opportunity-records>
+        </lightning-tab>
+
+        <lightning-tab label={eliteTabLabel}>
+            <c-elite-opportunity-records record-id={recordId}></c-elite-opportunity-records>
+        </lightning-tab>
+
+        <lightning-tab label={foundationTabLabel}>
+            <c-foundation-opportunity-records record-id={recordId}></c-foundation-opportunity-records>
+        </lightning-tab>
+
+    </lightning-tabset>
+</template>

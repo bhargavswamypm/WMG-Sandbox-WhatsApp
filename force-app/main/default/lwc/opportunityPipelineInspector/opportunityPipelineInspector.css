@@ -1,0 +1,128 @@
+/* ---------- BLUE SUMMARY SECTION ---------- */
+.summary-section {
+    background: #022AC0;
+    color: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Header inside blue section */
+.summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.summary-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.filter-controls {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+/* ---------- Tabs (6 summary tiles) ---------- */
+.summary-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.tab {
+    background: #0a5ad8;
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    /* min-width: 160px; */
+        width: 120px;
+    height: 65px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.tab:hover {
+    background: #1b6df2;
+    transform: translateY(-2px);
+}
+
+.tab.active {
+    background: #002e6e;
+    box-shadow: 0 0 0 2px #ffffff inset;
+}
+
+/* label and count inside each tab */
+.tab-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.tab-count {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+}
+
+/* ---------- WHITE DETAILS SECTION ---------- */
+.details-section {
+    background: #ffffff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.no-records {
+    color: #444;
+    text-align: center;
+    padding: 1rem;
+    font-style: italic;
+}
+.dualbox-popover {
+    position: absolute;
+    color: black;
+    right: 0;
+    top: 100%;
+    background: white;
+    border: 1px solid #d8dde6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    border-radius: 6px;
+    margin-top: 4px;
+    z-index: 10000;
+    min-width: 320px;
+    padding: 8px;
+}
+
+.custom-dates lightning-input{
+    
+ color: white !Important;
+ 
+}
+
+
+.tab-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+    height: 80px;
+}
+
+.tab-count {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.tab-amount {
+    font-size: 13px;
+    opacity: 0.85;
+    
+}

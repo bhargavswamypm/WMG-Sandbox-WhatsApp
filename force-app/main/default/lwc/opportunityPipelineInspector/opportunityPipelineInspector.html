@@ -1,0 +1,114 @@
+<template>
+    <!-- BLUE SUMMARY SECTION -->
+    <div class="summary-section">
+        <div class="summary-header slds-grid slds-grid_align-spread slds-align_absolute-center">
+            <div class="slds-col">
+                <h1 class="summary-title">Opportunity Pipeline</h1>
+            </div>
+ <!-- <p style="margin-left:680px; margin-top:6px;">Closed Date</p>  -->
+
+            <div class="slds-col right-controls slds-grid slds-grid_vertical-align-center">
+                <p style="margin-left:-16px; margin-right:5px;"> Close Date </p>
+                <div class="date-wrap slds-m-right_small">
+                    <!-- <p style="margin-left:-10px; margin-top:6px;">Closed Date</p> -->
+
+                    <lightning-combobox
+                        name="datePreset"
+                        value={datePreset}
+                        options={datePresetOptions}
+                        onchange={handleDatePresetChange}
+                        variant="label-hidden">
+                    </lightning-combobox>
+                </div>
+
+                <div class="filter-wrap" style="position:relative;">
+                    <lightning-button variant="neutral" label="Filter By" onclick={handleDualBoxChange} data-id="filterBtn"></lightning-button>
+
+                    <template if:true={displayDualBox}>
+                        <div class="dualbox-popover" data-id="dualPopover" role="dialog" aria-label="Select columns">
+                            <lightning-dual-listbox
+                                name="columns"
+                                source-label="Available"
+                                selected-label="Selected"
+                                options={availableColumnOptions}
+                                value={selectedColumnsTemp}
+                                onchange={handleColumnsTempChange}
+                                accessibility-text="Select columns to show"
+                            ></lightning-dual-listbox>
+
+                            <div class="popover-actions slds-m-top_small">
+                                <lightning-button label="Apply" onclick={applyDualSelection} variant="brand"></lightning-button>
+                                <lightning-button label="Cancel" class="slds-m-left_small" onclick={cancelDualSelection} variant="neutral"></lightning-button >
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <!-- List View button -->
+<lightning-button
+    variant="neutral"
+    label="List View"
+    title="Open Opportunity List View"
+    onclick={openListView}
+    class="slds-m-left_small">
+</lightning-button>
+            </div>
+        </div>
+
+        <!-- show date pickers inline in header when custom selected -->
+        <template if:true={showCustomDates}>
+            <div class="custom-dates slds-grid slds-wrap slds-gutters slds-m-top_xx-large">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input type="date" label="Start Date" value={startDate} onchange={handleStartDateChange}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input type="date" label="End Date" value={endDate} onchange={handleEndDateChange}></lightning-input>
+                </div>
+            </div>
+        </template>
+
+        <!-- TABS (in blue header area) -->
+        <div class="summary-tabs slds-m-top_small">
+            <template for:each={tabs} for:item="t">
+                <div key={t.key} data-key={t.key} class={t.class} onclick={handleTabClick}>
+                    <div class="tab-label">{t.label}</div>
+                    <div class="tab-count">{t.count}</div>
+<template if:true={t.amount}>
+    <div class="tab-amount">₹ {t.amount}</div>
+</template>
+
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- WHITE DETAILS SECTION (below) -->
+    <div class="details-section slds-m-top_medium">
+        <div class="slds-p-around_medium">
+            <template if:true={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture" role="alert">
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+
+            <template if:false={loading}>
+                <template if:true={hasRecords}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={records}
+                        columns={columns}
+                        onsort={handleSort}
+                        sorted-by={sortedBy}
+                        sorted-direction={sortedDirection}>
+                    </lightning-datatable>
+                </template>
+                <template if:false={hasRecords}>
+                    <div class="no-records">No records found for this selection.</div>
+                </template>
+            </template>
+        </div>
+    </div>
+</template>

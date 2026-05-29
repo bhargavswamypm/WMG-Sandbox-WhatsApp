@@ -1,0 +1,106 @@
+/* Base Wrapper */
+.modern-wrapper {
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease-in-out;
+}
+
+/* Header Section */
+.header {
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+.header-icon {
+    fill: #0176d3;
+    vertical-align: middle;
+    margin-right: 0.4rem;
+}
+.opp-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #032d60;
+}
+
+/* Record Type Pill */
+.recordtype-pill {
+    background-color: #e8f1fb;
+    color: #0176d3;
+    border-radius: 1rem;
+    padding: 0.25rem 0.75rem;
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: 1px solid #d0e2ff;
+}
+
+/* Accordion container */
+.stage-accordion {
+    --slds-c-accordion-section-spacing-block-start: 0.2rem;
+    --slds-c-accordion-section-spacing-block-end: 0.2rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+/* 🎨 Accordion Section Row Look */
+lightning-accordion-section {
+    border: 1px solid #dce3eb;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: #fdfdfd;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+}
+
+/* Header styling */
+lightning-accordion-section::part(summary) {
+    background-color: #f4f7fb;
+    font-weight: 600;
+    color: #032d60;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid #e4e8ee;
+    border-left: 4px solid transparent;
+    transition: all 0.25s ease;
+    border-radius: 0.5rem;
+}
+
+/* Hover effect */
+lightning-accordion-section:hover::part(summary) {
+    background-color: #eef6ff;
+    border-left: 4px solid #0176d3;
+    cursor: pointer;
+}
+
+/* Expanded section header color */
+lightning-accordion-section[aria-expanded="true"]::part(summary) {
+    background-color: #e8f1fb;
+    border-left: 4px solid #0176d3;
+}
+
+/* Stage Section Content */
+.stage-section {
+    padding: 0.75rem 0.75rem;
+    background-color: #ffffff;
+    border-top: 1px solid #e4e6eb;
+}
+
+/* Dual listbox compact style */
+lightning-dual-listbox {
+    --slds-c-dual-listbox-height: 6rem;
+    --slds-c-dual-listbox-spacing-block-start: 0;
+    --slds-c-dual-listbox-spacing-block-end: 0;
+    --slds-c-dual-listbox-column-width: 42%;
+    --slds-c-dual-listbox-column-gap: 0.75rem;
+}
+
+/* Save Button */
+.save-button {
+    --slds-c-button-brand-color-background: #0176d3;
+    --slds-c-button-brand-color-background-hover: #0b91f4;
+    --slds-c-button-text-color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(1, 118, 211, 0.25);
+    border-radius: 0.4rem;
+    margin-top: 0.5rem;
+}

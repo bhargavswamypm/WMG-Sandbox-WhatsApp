@@ -1,0 +1,63 @@
+<template>
+    <lightning-card>
+        <div class="modern-wrapper">
+            <!-- Header -->
+            <template if:true={opportunity}>
+                <div class="header slds-grid slds-wrap slds-var-m-bottom_small">
+                    <div class="slds-col slds-size_2-of-3 slds-align-middle">
+                        <lightning-icon icon-name="standard:opportunity" size="small" class="header-icon"></lightning-icon>
+                        <span class="opp-name">{opportunity.Name}</span>
+                    </div>
+                    <div class="slds-col slds-size_1-of-3 slds-text-align_right slds-align-middle">
+                        <template if:true={opportunity.RecordType}>
+                            <span class="recordtype-pill">{opportunity.RecordType.Name}</span>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="small"></lightning-spinner>
+            </template>
+
+            <!-- Accordion for all stages -->
+            <template if:false={isLoading}>
+<lightning-accordion
+    allow-multiple-open
+    active-section-name={activeSections}
+    onsectiontoggle={handleAccordionToggle}
+    class="stage-accordion"
+>
+    <template for:each={stageData} for:item="stageItem">
+        <lightning-accordion-section key={stageItem.name} name={stageItem.name} label={stageItem.name}>
+            <div class="stage-section">
+                <lightning-dual-listbox
+                    data-stage={stageItem.name}
+                    label="Assign Reps"
+                    source-label="Available"
+                    selected-label="Assigned"
+                    field-level-help="Select reps for this stage"
+                    options={contactOptions}
+                    value={stageItem.selectedContacts}
+                    onchange={handleContactChange}>
+                </lightning-dual-listbox>
+            </div>
+        </lightning-accordion-section>
+    </template>
+</lightning-accordion>
+
+
+                <!-- Save Button -->
+                <div class="slds-align_absolute-center slds-var-m-top_small">
+                    <lightning-button
+                        variant="brand"
+                        label="Save Stage Assignments"
+                        icon-name="utility:save"
+                        class="save-button"
+                        onclick={handleSubmit}
+                    ></lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
