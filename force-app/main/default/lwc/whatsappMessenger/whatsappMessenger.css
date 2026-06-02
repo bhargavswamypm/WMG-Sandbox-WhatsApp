@@ -19,6 +19,52 @@
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+.wa-template-close-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.wa-template-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.wa-template-close-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #666;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+}
+
+.wa-template-close-btn:hover {
+    color: #d93025;
+}
+
+.wa-cancel-selection-btn {
+    background: transparent;
+    color: var(--wa-subtext);
+    border: 1px solid var(--wa-border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+}
+
+.wa-cancel-selection-btn:hover {
+    background: rgba(0,0,0,0.06);
+    color: var(--wa-text);
+}
+.wa-template-cancel-row {
+    margin-bottom: 8px;
+}
 /* ── Normal panel ───────────────────────────────────────────────────────── */
 .wa-panel {
     display: flex;
@@ -813,3 +859,21 @@
 }
 
 .wa-attach-preview-remove:hover { color: #FF3B30; }
+/* ── Date separator ─────────────────────────────────────────────────────── */
+.wa-date-sep {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 6px;
+}
+
+.wa-date-sep-label {
+    background: rgba(225, 245, 254, 0.92);
+    color: #54656f;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 7px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    letter-spacing: 0.2px;
+}

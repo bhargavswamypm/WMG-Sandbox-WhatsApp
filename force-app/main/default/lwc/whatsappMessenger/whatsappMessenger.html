@@ -63,6 +63,14 @@
             <div class="wa-messages">
                 <template if:true={hasMessages}>
                     <template for:each={formattedMessages} for:item="msg">
+
+                        <template if:true={msg.isSeparator}>
+                            <div key={msg.id} class="wa-date-sep">
+                                <span class="wa-date-sep-label">{msg.dateLabel}</span>
+                            </div>
+                        </template>
+
+                        <template if:false={msg.isSeparator}>
 <div key={msg.id} class={msg.wrapClass}>
 
     <template if:true={selectionMode}>
@@ -216,6 +224,8 @@
                         </div>
                     </template>
                 </template>
+                </template>
+
 
                 <template if:false={hasMessages}>
                     <div class="wa-empty">
@@ -229,6 +239,12 @@
 <template if:true={selectionMode}>
 
     <div class="wa-selection-bar">
+
+        <button class="wa-cancel-selection-btn"
+                onclick={toggleSelectionMode}
+                title="Cancel">
+            ✕ Cancel
+        </button>
 
         <span>
             {selectedMessageIds.length} selected
@@ -321,9 +337,15 @@
                 </template>
 
                 <!-- Template panel -->
-                <template if:true={isTemplateActive}>
-                    <div class="wa-input-panel">
-                        <div class="wa-template-select-wrap">
+                <!-- Template panel -->
+<template if:true={isTemplateActive}>
+    <div class="wa-input-panel">
+<template if:true={selectedTemplate}>
+    <div class="wa-template-close-row">
+
+    </div>
+</template>
+        <div class="wa-template-select-wrap">
                             <select class="wa-template-select" onchange={handleTemplateChange} value={selectedTemplate}>
                                 <option value="">— Select an approved template —</option>
                                 <template for:each={templateOptions} for:item="tpl">
@@ -332,10 +354,27 @@
                             </select>
                         </div>
                         <template if:true={selectedTemplate}>
-                            <div class="wa-template-preview">
-                                <p class="wa-template-preview-label">Preview</p>
-                                <p class="wa-template-preview-text">{templatePreviewText}</p>
-                            </div>
+<div class="wa-template-preview">
+
+    <div class="wa-template-preview-header">
+
+        <p class="wa-template-preview-label">
+            Preview
+        </p>
+
+        <button class="wa-template-close-btn"
+                onclick={handleClearTemplate}
+                title="Clear selected template">
+            ✕
+        </button>
+
+    </div>
+
+    <p class="wa-template-preview-text">
+        {templatePreviewText}
+    </p>
+
+</div>
                         </template>
                         <div class="wa-input-row wa-input-row--tpl">
                             <button

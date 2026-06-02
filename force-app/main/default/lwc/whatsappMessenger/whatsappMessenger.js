@@ -60,6 +60,18 @@ export default class WhatsappMessenger extends NavigationMixin(LightningElement)
         this.lastInboundTime = this.lastInboundTime;
     }
 
+handleClearTemplate() {
+
+    this.selectedTemplate = '';
+
+    const picklist =
+        this.template.querySelector('.wa-template-select');
+
+    if (picklist) {
+        picklist.value = '';
+    }
+}
+
     // ── Config loading ────────────────────────────────────────────────────────
     loadConfig() {
         getUploadConfig()
@@ -667,7 +679,7 @@ handleSendFreeForm() {
     }
 
     get formattedMessages() {
-        return this.messages.map(msg => {
+        const mapped = this.messages.map(msg => {
             const isInbound = msg.type === 'Inbound';
 
             const files = (msg.files || []).map(file => ({
@@ -761,20 +773,71 @@ const statusIconMap = {
                 showStatus:      !isInbound,
                 statusIcon:      statusIconMap[msg.status]  || '',
                 statusClass:     statusClassMap[msg.status] || 'wa-status--pending'
-            };
+           };
+        });
+
+        const result = [];
+        let lastDateLabel = null;
+
+        for (const msg of mapped) {
+    console.log('MSG TIMESTAMP RAW:', msg.timestamp);
+    const ts = msg.timestamp ? new Date(msg.timestamp) : null;
+    console.log('MSG TIMESTAMP PARSED:', ts);
+            if (ts) {
+                const label = this.getDateLabel(ts);
+                if (label !== lastDateLabel) {
+                    result.push({ id: 'sep-' + label, isSeparator: true, dateLabel: label });
+                    lastDateLabel = label;
+                }
+            }
+            result.push(msg);
+        }
+        return result;
+    }
+
+   getDateLabel(date) {
+    console.log('DATE SEPARATOR DEBUG:', date, date.toString(), date.getFullYear());
+    const today     = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+
+        const sameDay = (a, b) =>
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth()    === b.getMonth()    &&
+            a.getDate()     === b.getDate();
+
+        if (sameDay(date, today))     return 'Today';
+        if (sameDay(date, yesterday)) return 'Yesterday';
+
+        return date.toLocaleDateString([], {
+            day: '2-digit', month: 'short', year: 'numeric'
         });
     }
 
 convertLinks(text) {
-
     if (!text) {
         return '';
     }
 
-    return text.replace(
+    // Step 1: Escape any raw HTML to prevent injection
+    let safe = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    // Step 2: Convert URLs to clickable links
+    safe = safe.replace(
         /(https?:\/\/[^\s]+)/g,
         '<a href="$1" target="_blank">$1</a>'
     );
+
+    // Step 3: Convert \n to <br> so line breaks show in chat
+    safe = safe.replace(/\n/g, '<br/>');
+
+    // Step 4: Preserve multiple spaces
+    safe = safe.replace(/  /g, '&nbsp;&nbsp;');
+
+    return safe;
 }
 
     // ── Toast ─────────────────────────────────────────────────────────────────
